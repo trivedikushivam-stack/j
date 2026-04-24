@@ -1,0 +1,327 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jyotu.exe 👑</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            font-family: 'Orbitron', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+.ui {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+.hud {
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #00f5ff;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 0 30px #00f5ff, inset 0 0 30px rgba(0, 245, 255, 0.1);
+            transform-style: preserve-3d;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotateX(5deg); }
+            50% { transform: translateY(-10px) rotateX(-5deg); }
+        }
+.scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00f5ff, transparent);
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+.title {
+            color: #00f5ff;
+            font-size: 1.5em;
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 0 10px #00f5ff;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+.console {
+            background: #000;
+            border: 1px solid #00f5ff;
+            padding: 15px;
+            height: 200px;
+            font-size: 0.9em;
+            color: #00ff00;
+            overflow: hidden;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+.btn {
+            width: 100%;
+            background: linear-gradient(145deg, #ff0055, #c4003a);
+            border: 2px solid #ff0055;
+            padding: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: white;
+            cursor: pointer;
+            text-shadow: 0 0 10px #ff0055;
+            box-shadow: 0 0 20px #ff0055;
+            transition: 0.2s;
+        }
+.btn:active { transform: scale(0.95); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.hide { display: none; }
+.glitch {
+            font-size: 2.5em;
+            font-weight: 900;
+            text-align: center;
+            color: #fff;
+            text-shadow: 2px 2px #ff0055, -2px -2px #00f5ff;
+            animation: glitch 0.5s infinite;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+.final-msg {
+            color: #ffd32a;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1em;
+            line-height: 1.8;
+            text-shadow: 0 0 10px #ffd32a;
+        }
+.heart {
+            position: fixed;
+            font-size: 20px;
+            animation: floatUp 4s ease-out forwards;
+            z-index: 5;
+        }
+        @keyframes floatUp {
+            to { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+.overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+.start-btn {
+            background: linear-gradient(145deg, #00f5ff, #00c4cc);
+            border: 3px solid #00f5ff;
+            padding: 20px 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.3em;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 0 40px #00f5ff;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="overlay" id="overlay">
+        <button class="start-btn" onclick="startSystem()">TAP TO START 🔊</button>
+    </div>
+
+    <div class="ui">
+        <div class="hud">
+            <div class="scanline"></div>
+            <div id="scene1">
+                <div class="title">JYOTI.EXE</div>
+                <div class="console" id="console"></div>
+                <button class="btn" id="startBtn" onclick="init()" disabled>INITIALIZING...</button>
+            </div>
+
+            <div id="scene2" class="hide">
+                <div class="glitch">HAPPY<br>BIRTHDAY<br>JYOTU</div>
+                <div class="final-msg">
+                    SYSTEM: Universe.dll loaded ✅<br>
+                    STATUS: Cutest Person Detected 👑<br>
+                    RESULT: You = My Cutie 💖<br><br>
+                   <em>Wishing you a day full of love and laughter, and joy🤗...!</em><br>
+                   <em>your smile is the reason for my happiness...😅</em><br>
+                    <em>Stay happy always❤️ ....!</em><br>
+                    <em>take care🙌...,
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        let soundEnabled = false;
+
+        // Matrix Background
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01JYOTU👑💖🎂✨';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function matrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00f5ff';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(matrix, 35);
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            soundEnabled = true;
+        }
+
+        function beep(freq, duration, type) {
+            if (!soundEnabled) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            osc.type = type || 'square';
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Birthday Tune - phone me bhi bajega
+        function playBirthdayTune() {
+            if (!soundEnabled) return;
+            // Happy Birthday melody
+            const tune = [
+                {f: 264, d: 0.3}, {f: 264, d: 0.3}, {f: 297, d: 0.6}, {f: 264, d: 0.6}, {f: 352, d: 0.6}, {f: 330, d: 1.2},
+                {f: 264, d: 0.3}, {f: 264, d: 0.3}, {f: 297, d: 0.6}, {f: 264, d: 0.6}, {f: 396, d: 0.6}, {f: 352, d: 1.2}
+            ];
+            let time = 0;
+            tune.forEach(note => {
+                setTimeout(() => beep(note.f, note.d, 'triangle'), time * 1000);
+                time += note.d;
+            });
+        }
+
+        const lines = [
+            '> BOOTING JYOTU.EXE...',
+            '> Scanning universe...',
+            '> [OK] Cutest person found: JYOTU',
+            '> [OK] Luckiest person: ? 😎',
+            '> Calculating birthday probability...',
+            '> RESULT: 100% CUTIE DETECTED 💖',
+            '> Ready to launch surprise.exe',
+            '> Click button to open...'
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+        const consoleEl = document.getElementById('console');
+
+        function typeConsole() {
+            if (lineIndex < lines.length) {
+                if (charIndex < lines[lineIndex].length) {
+                    consoleEl.innerHTML += lines[lineIndex][charIndex];
+                    charIndex++;
+                    setTimeout(typeConsole, 25);
+                    beep(900, 0.03, 'square');
+                } else {
+                    consoleEl.innerHTML += '<br>';
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeConsole, 200);
+                }
+            } else {
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('startBtn').innerText = 'TAP TO OPEN CUTIE 🎁';
+            }
+        }
+
+        function startSystem() {
+            initAudio();
+            document.getElementById('overlay').className = 'hide';
+            beep(1000, 0.1, 'sine');
+            setTimeout(typeConsole, 300);
+        }
+
+        function init() {
+            playBirthdayTune(); // Voice ki jgh music
+            document.getElementById('scene1').className = 'hide';
+            document.getElementById('scene2').className = '';
+
+            // Hearts explosion
+            for(let i=0; i<50; i++){
+                setTimeout(()=>{
+                    let heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = ['💖','🎂','👑','✨','💫'][Math.floor(Math.random()*5)];
+                    heart.style.left = Math.random()*100+'vw';
+                    heart.style.top = '100vh';
+                    heart.style.animationDuration = (Math.random()*2+3)+'s';
+                    document.body.appendChild(heart);
+                    setTimeout(()=>heart.remove(), 4000);
+                }, i*80);
+            }
+        }
+    </script>
+</body>
+</html>
